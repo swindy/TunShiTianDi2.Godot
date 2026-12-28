@@ -1,5 +1,5 @@
 extends "res://tools/check_chapter_two.gd"
-## 非常规取胜、旧档、战前阵亡与连续施计。普通白马坡另由 check_jp_baima 对照原卡。
+## 非常规取胜、旧档、战前阵亡与连续施计。普通白马坡流程另见 check_baima。
 const OUT := "res://build/fc2-run/baima_visitor/"
 const LIN := preload("res://game/story/time_rift.gd").LIN
 var shots := "--shots" in OS.get_cmdline_user_args()

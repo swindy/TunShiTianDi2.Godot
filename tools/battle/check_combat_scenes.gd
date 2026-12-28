@@ -482,16 +482,15 @@ func run():
 	choose_items()
 	for v in d.real:
 		await frames(v)
+	# 同阵型不可重复布（379c242），旧的重复刷静寂阵样本 veil-renew / veil-short 已移除。
 	for key in [
 		"veil",
 		"unveil",
-		"veil-renew",
 		"veil-expire",
 		"veil-expireboth",
 		"veil-expireenemy",
 		"veil-expirefour",
 		"veil-expirecombo",
-		"veil-short",
 		"veil-shortfoe",
 		"veil-shortother",
 		"veil-shortenemy",
