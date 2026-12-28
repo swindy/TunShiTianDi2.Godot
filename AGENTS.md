@@ -19,7 +19,7 @@
 
 ## 测试与验证（大量反直觉陷阱）
 
-检查脚本都在 `tools/` 下，`extends SceneTree`（或继承另一个 `check_*` 脚本）。**跑单个检查就是跑这一个脚本**（自包含主检查每个约 0.3–6 秒，无单条用例过滤，只有脚本自定义开关）：
+检查脚本都在 `tools/` 下：当前共 **186 个 `.gd`**，其中 **179 个**是可独立运行的入口（`extends SceneTree` 或继承派生脚本），另外 **7 个**非 `SceneTree` 脚本是在 `tools/support/` 下被引用的公共库，不能单独用 `--script` 跑。无测试框架、无单条用例过滤，**跑一个文件就是跑一整套**（自包含主检查每个约 0.3–10 秒；部分脚本必须带开关或位置参数才有意义）：
 
 ```powershell
 $godot = 'D:\Toolkit\Godot\Godot_v4.8-stable_win64_console.exe'
@@ -27,32 +27,40 @@ $godot = 'D:\Toolkit\Godot\Godot_v4.8-stable_win64_console.exe'
 & $godot --headless --path . --script res://tools/battle/check_jp_orders.gd -- --jp-rev1
 ```
 
-### 1. 退出码 0 + `0 failures` 也可能是假的
+### 1. 通过判定：退出码 0 或 `0 failures` 都不充分
 
-很多脚本继承 `check_chapter_two.gd` / `check_story_party.gd` 的 `run()`。子方法一旦抛 `SCRIPT ERROR`（如录像 JSON 缺失导致解析出 `null`），GDScript 只中止当前函数，父类 `run()` 仍可能继续执行到末尾并调用 `quit()`；若错误发生在顶层 `run()`/`_initialize()`，则进程根本不退出直到超时。因此退出码 0 或末尾的 `0 failures` 都不能单独证明整套用例跑完。
+- 很多脚本继承 `check_chapter_two.gd` / `check_story_party.gd` 或 `play_story.gd` 的 `run()`。子方法抛 `SCRIPT ERROR`（如缺录像 JSON 解析出 `null`）时 GDScript 只中止当前函数，父类可能继续执行到末尾并 `quit()`；若错误发生在顶层 `run()`/`_initialize()`，进程则直接挂死直到超时。
+- **通过标准**：退出码为 0，且合并 stdout/stderr 无 `SCRIPT ERROR`、无 `FAIL`/`FAILED`，汇总中 `failures=`/`errors=`/`failed=` 为 0（`tools/build_windows.py` 也是额外搜日志里的 `ERROR:` 判失败）。
+- **良性例外**：`tools/world/check_march_map.gd` 断言全过（`72 checks, 0 failures`）时会打印 2 条引擎提示 `ERROR: Condition "format != p_src->format" is true.`，不算测试失败。
 
-**通过标准必须同时满足**：退出码为 0，合并 stdout/stderr 中**不含** `SCRIPT ERROR`、`ERROR:`、`FAIL `，且汇总结尾的 `failures=`/`errors=` 为 0。`tools/build_windows.py` 也是额外搜日志里的 `ERROR:` 判失败。
+### 2. 不要无脑 glob 跑完所有脚本（当前 179 个入口在默认参数 + headless + 隔离空 `APPDATA` 下的实测分布：121 直接通过、24 非零退出、34 超时）
 
-### 2. 不要 glob 批量跑完所有 `tools/**/check_*.gd`
+- **121 个默认 headless 直接通过**（退出码 0 且无 `SCRIPT ERROR`/`FAIL`，含 `check_march_map`）。推荐自包含子集见第 4 节。
+- **需要图形窗口或自定义参数的非绿项（不是坏脚本，换对调用方式实测全过）**：
+  - **headless 下静默挂死到超时（只有引擎横幅、无报错）**：`tools/rendering/` 大部分脚本、`check_battle_attacks`/`check_combat_scenes`/`check_battle_review` 等战斗画面回放、`check_map_motion`、`check_window_view`、`check_bgm_route` 等约 30 个渲染/布局/动画检查（`benchmark_effects.gd`、截图工具 `village_review.gd` 也需窗口）。少数如 `tools/ui/check_handheld_view.gd` 会主动报错退出（退出码 2，`Use a rendered window...`）。
+  - 上述脚本**去掉 `--headless` 开窗口跑**。开窗实测全绿的例子：`check_handheld_view`（1156 项）、`check_combat_scenes`（13753 项）、`check_battle_review`（109814 项）、`check_battle_attacks`（349 项）、`check_water`、`check_caves`、`check_world_scale`、`check_map_motion`（窗口下无 shader 错误）、`check_bgm_route`。截图可加 `-- --output=...`；测 Windows ANGLE/D3D11 材质分区（16 纹理单元限制）加 `--rendering-driver opengl3_angle`（详见 `docs/BUILD.md`）。
+  - **需自定义参数**（下列用法均已实测全绿）：
+    - `-- --jp-rev1`（headless 即可）：`tools/battle/check_jp_orders.gd`（9,903 项 0 failures）。默认敌方是本作 FC 规则 AI；日版 rev1 由 `-- --jp-rev1` 或环境变量 `FC2_BATTLE_RULES=jp-rev1` 开启（`game/battle/battle.gd` 的 `jp_orders`），不带开关跑 `check_jp_orders` 必失败（13 处）。
+    - 开窗口 + `-- --phone-view`：`tools/rendering/check_mobile_shadows.gd`、`check_mobile_walls.gd`。
+    - 开窗口 + `-- --touch-controls`：`tools/ui/check_boot_input.gd`（代码强制要求窗口与开关同时满足）。
+    - 开窗口 + 位置参数 `-- <输出目录>`：`tools/world/check_terrain_surfaces.gd`（读 `args[0]` 当输出目录；不传越界 `SCRIPT ERROR` 并挂死）。
+    - `-- --case=<场景>`（headless）：`tools/battle/check_early_victory.gd`，如 `-- --case=xu`（7,741 项 PASS）；不传报 `unknown case`（部分场景如 `baima` 还需前置存档）。
+- **缺外部 FC/日版模拟器录像（不进仓库）**：17 个 `.gd` 直接引用 `build/fc2-run/`（其中 6 个在默认参数 headless 下仍可通过，其余 11 个非绿）。`source/`、`jp/...` 等录像不分发（本机 `build/fc2-run/` 只有零散 `.json`/`.jsonl` 输出）；缺录像的剩余脚本（如 `check_access.gd`、`check_encounter.gd`、`check_hazard.gd`）会 `Parse JSON failed` + `SCRIPT ERROR` 后挂死。
+- **`tools/support/play_story.gd` 走图回放链（本体 + 派生共 22 个文件）当前断档**：
+  - 分支脚本调 `load_game(N)` 同时读 `user://isolated_playthrough/` 存档与 `build/fc2-run/play/cpN.json`，两者须来自**同一次上游走图**；缺存档、缺 JSON 或非同一轮生成会报 `resume checkpoint N` 或 `checkpoint mismatch`（XP/金钱不一致）。
+  - 上游默认从头跑（`play_story.gd` 及同样从头跑的 `check_story_survey.gd`、`check_free_route.gd`）当前在第 5 段蔡瑁战（战斗组 26）固定战败（`FAIL defeat 26`），所以第 5 段及以后的存档点无法正常生成。
+  - 本机已有 `cp1~cp4` 时，部分早期分支可过（配齐 cp1 存档 + JSON 后实测 `check_baima_orders.gd` 7,590 项 PASS）；但部分分支即便读到 cp1 也会因策略/出阵顺序与当前规则不符战败（如 `check_story_forks.gd`、`check_item_paths.gd` 报 `FAIL defeat 12` 王植战）。
+- `tools/benchmarks/` 是性能测量，不是回归检查；随仓库附带的离线输入/预期样本在 `tools/fixtures/`。其中 `combat-scenes.json`（现 219 例）供 `check_combat_probes`/`check_battle_pacing`/`check_combat_scenes`/`check_battle_review` 四个回放脚本共用，这 4 个脚本目前全部全绿。
 
-- 仍有 18 个 `.gd` 脚本直接引用 `build/fc2-run/`（另有继承它们的子脚本），读取外部 FC/日版模拟器录像（`source/`、`jp/...`）或往该目录写结果。这些录像**不进仓库、不分发**；本机 `build/fc2-run/` 只有零散 `.json`/`.jsonl` 输出文件，没有 `source/`、`jp/` 输入。缺录像的检查会报错或 `SCRIPT ERROR` 后挂死。
-- **`tools/support/play_story.gd` 走图回放链有特殊前置条件**：它的分支脚本通过 `load_game(N)` 读取 `user://isolated_playthrough/` 存档和 `build/fc2-run/play/cpN.json`（必须先跑过上游完整走图才能生成）。上游默认从第 1 段跑当前会在第 5 段蔡瑁战（战斗组 26）战败（`FAIL defeat 26`），所以只有 `cp1~cp4` 存档可用；缺前置存档时下游报 `resume checkpoint N`。另外 `tools/battle/check_early_victory.gd` 必须传 `-- --case=<场景>`（如 `xu`），不传场景名必报 `unknown case`。
-- `tools/benchmarks/` 是性能测量（部分要窗口和截图），不是回归检查；随仓库附带的离线输入/预期样本在 `tools/fixtures/`。
-- **渲染、掌机布局、地图动画检查必须开窗口，不能加 `--headless`**：`tools/ui/check_handheld_view.gd` 在 `--headless` 下直接退出码 2（`Use a rendered window...`）。用 `godot --path . --script res://tools/ui/check_handheld_view.gd`（`-- --output=...` 存截图），跑完确认日志无 shader 编译/链接错误；测 Windows ANGLE/D3D11 材质分区（16 纹理单元限制）加 `--rendering-driver opengl3_angle`（详见 `docs/BUILD.md`）。
-
-### 3. 战斗规则开关
-
-默认敌方指令是本作 FC 规则 AI；日版 rev1 规则由 `-- --jp-rev1` 或环境变量 `FC2_BATTLE_RULES=jp-rev1` 开启（`game/battle/battle.gd` 的 `jp_orders`）。`check_jp_orders.gd` 不带 `-- --jp-rev1` 必失败（实测 13 处失败）。
-
-### 4. 隔离测试存档，保护真实玩家进度
+### 3. 隔离测试存档，保护真实玩家进度
 
 - `user://` 在 Windows 指向 `%APPDATA%\Godot\app_userdata\诸葛孔明传 · 地图预览`（`project.godot` 自定义目录）。
 - `game/state/save_paths.gd`：编辑器/headless 用 `user://fc2/records`；**导出的 Windows 版**会优先用 `<exe目录>/fc2`（便携模式，并把 `user://` 旧档迁过去）。
 - Godot 没有 `--user-data-dir` 参数。本机已实测有效的隔离方式：给 Godot 子进程设临时 `APPDATA` 环境变量（`user://` 随之落到临时目录），跑完删掉。**任何本机 Godot 调用都建议套上**：裸启动游戏、误漏 `--script` 参数、或不熟悉的检查都可能写入真实 `fc2/records/*.sav`、`collection.dat`（武将图鉴/最近记录）和 `fc2_menu.cfg`；测试在崩于中途时也不会执行末尾的 `records` 清理（如 `check_chapter_two.gd` 的 `chapter2_test_*` 目录）。PowerShell 函数参数名避免用 `$args`（与内置自动变量冲突，会拿到空字符串导致 Godot 漏收 `--script` 参数而裸启动）。
 
-### 5. 干净工作区已实测全绿的自包含 headless 基线
+### 4. 当前实测全绿的推荐自包含基线
 
-每条命令前缀均为 `& $godot --headless --path . --script`（记得配合上面的临时 `APPDATA`）：
+`--headless` 可直接跑（每条命令前缀均为 `& $godot --headless --path . --script`，配合上面的临时 `APPDATA`）：
 
 - `res://tools/check_resources.gd`、`res://tools/check_spec_runtime.gd`（BUILD.md 未列后者，改表后必跑）
 - `res://tools/check_system.gd`、`res://tools/story/check_story_party.gd`
@@ -61,7 +69,10 @@ $godot = 'D:\Toolkit\Godot\Godot_v4.8-stable_win64_console.exe'
 - `res://tools/check_wu_campaign.gd`、`res://tools/check_battle_drops.gd`、`res://tools/check_special_gear.gd`
 - `res://tools/check_march_assist.gd`、`res://tools/battle/check_victory_pose.gd`
 - `res://tools/battle/check_damage_chain.gd`、`res://tools/battle/check_battle_modifiers.gd`
+- `res://tools/battle/check_combat_probes.gd`（15,403 项）、`res://tools/battle/check_battle_pacing.gd`（553,946 项）：均直接回放 `combat-scenes.json`，headless 即可
 - `res://tools/ui/check_shop_repeat.gd`、`res://tools/ui/check_save_overwrite.gd`、`res://tools/ui/check_chinese.gd`
+
+开窗补跑的回放（去掉 `--headless`）：`res://tools/battle/check_combat_scenes.gd`、`res://tools/battle/check_battle_review.gd`（均已实测 0 failures）。
 
 ## `data/spec/` 生成表与源表的双向陷阱
 
