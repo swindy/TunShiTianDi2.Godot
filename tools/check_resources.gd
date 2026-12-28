@@ -31,6 +31,7 @@ func _initialize() -> void:
 		visit(folder)
 	check_maps()
 	check_audio()
+	check_spec()
 	print("RESOURCES ", files, " files, ", map_files.size(), " map images, ", failures, " failures")
 	quit(0 if failures == 0 else 1)
 
@@ -143,3 +144,18 @@ func check_audio() -> void:
 		for row: Dictionary in effects.data.effects:
 			var path := "res://assets/audio/sfx/%s%02x.wav" % [bank, int(row.id)]
 			check(ResourceLoader.exists(path, "AudioStreamWAV"), path)
+
+
+func check_spec() -> void:
+	# data/spec/ 由 tools/build_spec_tables.py 生成；源表变动后未重生成会在这里报出。
+	var manifest := load("res://data/spec/manifest.json") as JSON
+	if manifest == null:
+		check(false, "规范化表清单缺失")
+		return
+	var sources: Dictionary = manifest.data.get("sources", {})
+	for rel: String in sources:
+		var original := source.path_join(rel)
+		check(
+			FileAccess.file_exists(original) and FileAccess.get_sha256(original) == sources[rel],
+			"规范化表与源表不同步 " + rel
+		)

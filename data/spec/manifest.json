@@ -1,0 +1,86 @@
+{
+  "generated_by": "tools/build_spec_tables.py",
+  "purpose": "运行时静态玩法表（由 game/state/spec_data.gd 适配还原）与策划可读规范化表；位图与其他 ROM 导出表保持原样。",
+  "rom_source": "affec8b63660c25dde2a7d51e79f6abcfa5dd15993de8e83fe59cf6ee2203982",
+  "sources": {
+    "data/system.json": "c891806ab570c5f49077ba37ca1607e07268c5bf0b5456d93450bfc93f0f47dd",
+    "data/battle/jp_items.json": "0866ca3800c48fd9b8616d31b735c0396f2c32b2ee0633791e03cccc71cafff4",
+    "data/battle/jp_formations.json": "73883e43e107c73bcfe82b47ce2656c7dad4c30bc331dc31af04c0c5d1104253",
+    "game/state/army.gd": "29c2885ae008bdb766a8d84452471548df2098cd170844928e16ef92173d2c54",
+    "game/state/enemy_gear.gd": "a1ac52ce349798448bdd429b603423704ba79bc8e3e488d150f0f933a0fdbf24"
+  },
+  "id_policy": "保留 ROM 整数 ID，并在每条记录中显式写出 id 字段；武将/道具/计策等空槽按定长数组下标还原，稀疏表（schools/patrols/shops/battles）保留下标对齐。",
+  "field_maps": {
+    "generals": {
+      "name": "name",
+      "strength": "strength",
+      "iq": "iq",
+      "speed": "speed",
+      "enemy": "enemy",
+      "army": "army",
+      "enemyMagic": "enemy_magic",
+      "enemyTP": "enemy_tp",
+      "ap": "ap",
+      "ac": "ac",
+      "school": "school",
+      "terrain": "terrain",
+      "weapon": "weapon",
+      "region": "region",
+      "loot": "loot",
+      "image": "image",
+      "face": "face",
+      "blankLabel": "blank_label"
+    },
+    "items": {
+      "name": "name",
+      "price": "price",
+      "type": "type",
+      "power": "power"
+    },
+    "spells": {
+      "name": "name",
+      "level": "level",
+      "kind": "kind",
+      "cost": "cost",
+      "target": "target",
+      "power": "power"
+    },
+    "troops": {
+      "hp": "hp",
+      "base": "base",
+      "ap": "ap",
+      "ac": "ac"
+    },
+    "town": {
+      "arms": "arms",
+      "goods": "goods",
+      "inn": "inn",
+      "train": "train",
+      "goal": "goal"
+    }
+  },
+  "derived_fields": {
+    "generals.weapon_type": "由 enums.weapon[weapon] 生成",
+    "generals.school_name": "由 enums.school[school] 生成",
+    "generals.terrain_type": "由 enums.general_terrain[terrain] 生成",
+    "generals.army_source": "army < 128 → soldier，否则 growth",
+    "generals.army_growth_index": "army >= 128 时为 army & 127，否则 null",
+    "items.type_name": "由 enums.item_type[type] 生成",
+    "items.casts/target/heal/uses": "从 battle/jp_items.json 按道具 ID 合并；未配置则为 null",
+    "items.origin": "rom=ROM 导出表，remake=复刻新增/覆盖，enemy_only=敌方专用装备",
+    "items.rom_slot": "0x4F 的卢马覆盖 ROM 空槽时保留的原槽数据，供适配层还原 system.items[0x4F]",
+    "spells.kind_name": "由 enums.spell_kind[kind] 生成",
+    "spells.target_name": "由 enums.spell_target[target] 生成",
+    "spells.formation_id": "阵型计策 21..30 对应 0..9，其余为 null"
+  },
+  "field_notes": {
+    "items.type=0": "不可装备的杂项，包含金钱占位、消耗药品与剧情关键道具，由 army.gd:197 slot() 返回 -1。",
+    "items.target": "-1 不允许、0 不选人、1 选我方、128 选敌方；施放计策类道具与 0x5e~0x61 在 combat_items.gd:25 中固定返回 0，故不在 targets 表内。",
+    "generals.enemy": "保留 ROM 原字段，未做语义重命名，含义以原版数值表为准。",
+    "troops.hp": "4 个兵力档位；troops.base: 3 项基础参数；troops.ac: 5 项防御档位。",
+    "town.arms": "武器店商品表 ID（指向 shops.id）；town.goods: 道具店商品表 ID。",
+    "town.train": "默认 1，表示无训练设施。",
+    "battles.enemies": "5 槽敌将 ID；252=空位哨兵，253=特殊敌兵/剧情队首，0=空编组。"
+  },
+  "runtime_adapter": "game/state/spec_data.gd 将本目录还原为 system / jp_items / jp_formations 的原运行时结构；策划扩展字段（origin、派生语义字段、复刻/敌方专用道具）不改变运行时行为。"
+}

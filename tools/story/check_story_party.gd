@@ -206,8 +206,8 @@ func formation_checks():
 		check(f.s.form == 3 and f.s.advisor == 7 and f.s.spent == cost, "keep both when moving the adviser")
 		check(army.March.slots(f.s) == slots, "stable physical slots")
 		check(
-			Rules.battle_ids(f.s, 21) == row.filter(func(id): return id != 7).slice(0, 5),
-			"new battle positions"
+			Rules.battle_ids(f.s, 21) == row.slice(0, 5),
+			"battle positions follow queue order, adviser ignored"
 		)
 	record(10)
 	check(f.s.form == 3 and f.s.advisor == 7 and f.s.spent == cost, "reordered party reload")
@@ -222,7 +222,7 @@ func formation_checks():
 	record(10)
 	check(f.s.form == 3 and f.s.advisor == 7 and f.s.order.size() == 4, "four-person reload")
 	check(
-		front(21) == [1, 2, 3, 7] and f.fight.buffs[0].form == 3, "four enter with their existing formation"
+		front(21) == [7, 1, 2, 3] and f.fight.buffs[0].form == 3, "four enter with their existing formation"
 	)
 	office_change(13, true)
 	check(f.s.form == 3 and f.s.advisor == 7 and f.s.spent == cost, "replacement keeps both")
@@ -243,11 +243,11 @@ func formation_checks():
 	office_change(9, false)
 	check(f.s.form == 3 and f.s.advisor == 1, "before short-handed battle")
 	check(
-		front(21) == [2, 3, 1] and f.s.form == 0 and f.fight.buffs[0].form == 0,
+		front(21) == [1, 2, 3] and f.s.form == 0 and f.fight.buffs[0].form == 0,
 		"only three at battle entry disband"
 	)
 	print(
-		"LINEUP keep through reorder, office, reload; actual adviser leaves vacant; field loss below four at battle"
+		"LINEUP keep through reorder, office, reload; adviser does not affect battle slots; field loss below four at battle"
 	)
 
 
@@ -368,11 +368,11 @@ func flow():
 	setup_party(4, Four.Step.RED, [2, 3, 9, 11, 12, 8, 238])
 	f.s.advisor = 8
 	f.s.form = 3
-	check(front(28) == [2, 3, 9, 11, 12], "adviser stays off a full front line")
+	check(front(28) == [2, 3, 9, 11, 12], "full front line follows queue order")
 	army.member(3).hp = 0
-	check(front(28) == [2, 9, 11, 12, 238], "reserve troops replace casualties")
+	check(front(28) == [2, 9, 11, 12, 8], "casualties pull later officers forward")
 	army.member(12).hp = 0
-	check(front(28) == [2, 9, 11, 238, 8], "adviser takes final vacant slot")
+	check(front(28) == [2, 9, 11, 8, 238], "reserve troops replace remaining vacancy")
 	for id in [3, 12]:
 		army.member(id).hp = army.maximum(id)
 	f.s.form = 3
@@ -495,7 +495,7 @@ func flow():
 	verify_office([1, 2, 7, 11], [3, 15])
 	check(not f.s.advisor and front(57) == [15, 3], "Shu deployment starts without an adviser")
 	appoint(15)
-	check(f.s.advisor == 15 and front(57) == [3, 15], "appoint Pang Tong")
+	check(f.s.advisor == 15 and front(57) == [15, 3], "appoint Pang Tong")
 	appoint(15)
 	check(not f.s.advisor and front(57) == [15, 3], "dismiss Pang Tong")
 	appoint(15)

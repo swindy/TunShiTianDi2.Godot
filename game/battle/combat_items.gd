@@ -1,7 +1,8 @@
 extends RefCounted
 ## 日版 $38:A26A 道具入口、$3C:9948 选人方式及 $38:A5CE 的兵法书三张表。
 ## jp_items.json 每项依次为 [计策号, 目标槽及全体标志]。
-static var data: Dictionary = preload("res://data/battle/jp_items.json").data
+const SpecData = preload("res://game/state/spec_data.gd")
+static var data: Dictionary = SpecData.jp_items()
 
 const CROSSBOW := 0x3f
 const MANUAL := 0x69

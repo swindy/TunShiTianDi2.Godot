@@ -1,6 +1,7 @@
 extends RefCounted
 ## 日版 $28:97AB。每阵 20 字节，两方各五个普通站位，后十项为出列站位。
-static var data: Dictionary = preload("res://data/battle/jp_formations.json").data.duplicate(true)
+const SpecData = preload("res://game/state/spec_data.gd")
+static var data: Dictionary = SpecData.jp_formations()
 
 static var retreats := PackedInt32Array(data.retreat)
 

@@ -164,8 +164,9 @@ static func appoint(army, id: int) -> String:
 	return entry.advice.appoint
 
 
-# 日版 $96A2 从 $6078 按序找状态 $80 的健在者，跳过夫人、伤者和军师。
-# 五席还未满才在末尾追加 $C0 的军师。表由同一段 6502 程序对所有状态组合生成。
+# 自定义规则：从 $6078 按序取状态 $80 的前五名健在者，跳过夫人和伤者。
+# 任命军师只影响谋略池、计策表与战场 AI 权重，不再改变任何人的出战位置。
+# （日版 $96A2 会把军师挪到健在列表末尾，凑不满五席时才追加，本作取消该影响。）
 static func battle_ids(s: Dictionary, group: int) -> Array:
 	var ids: Array = s.order.slice(0, int(office.maximum))
 	if group in [23, 29, 30, 31, 40, 48]:
@@ -179,18 +180,15 @@ static func battle_ids(s: Dictionary, group: int) -> Array:
 		ids.erase(8)
 	if group == int(entry.single[0]) and s.members.has("2"):
 		return [2]
-	var mask := 0
-	for i in ids.size():
-		var id: int = ids[i]
+	var front := []
+	for id in ids:
 		if id == LADY or not s.members.has(str(id)) or not March.standing(s.members[str(id)]):
 			continue
 		if group == int(entry.single[1]):
 			return [id]
-		mask |= 1 << i
-	var places: Array = entry.order[mask][ids.find(s.advisor) + 1]
-	var front := []
-	for index in places:
-		front.append(ids[int(index)])
+		front.append(id)
+		if front.size() == FRONT:
+			break
 	return front
 
 

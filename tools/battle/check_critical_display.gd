@@ -133,9 +133,9 @@ func run():
 			if field.current.id != "battle_text":
 				break
 			key(KEY_Z)
-		# 日版 $96A2 先排非军师，军师刘备补在末位。直接按武将号查战位。
+		# 本作自定义：出阵按行军队列顺序，军师刘备不后移。直接按武将号查战位。
 		var slot: int = b.sides[0].find_custom(func(u): return u.id == 3)
-		check(slot == 1 and b.sides[0][-1].id == 1, "Zhang Fei deployed before the adviser")
+		check(slot == 2 and b.sides[0][0].id == 1, "Zhang Fei keeps his queue slot beside the adviser")
 		var z = b.sides[0][slot]
 		var enemy = b.sides[1][0]
 		# 直接依据日版门槛计算期望值，独立于界面的格式化方法和攻击代码。

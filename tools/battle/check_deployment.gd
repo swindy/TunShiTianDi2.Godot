@@ -1,5 +1,7 @@
 extends "res://tools/story/check_story_party.gd"
-## 比较日版 $96A2 结果与游戏实际战位，含 $E1F0 隐藏关羽和 $A6F5 使用锦囊。
+## 核对出阵战位，含 $E1F0 隐藏关羽和 $A6F5 使用锦囊。
+## 本作自定义规则：军师任命不再把本人挪到队列末尾；日版 $96A2 对照记录中
+## 有军师在场时会与本作出阵顺序不同，其余战斗指令与剧情分支仍沿用日版。
 const DIR = "res://build/fc2-run/jp/deployment/"
 const CASES = "siege-wounded three fallen reserve alone bowang bowang-default boat boat-field hail thunder fan fan-away fan-fallen fan-alone fan-advisor jinyan changsha fushui lure hidden hidden-middle relief relief-late"
 
@@ -148,9 +150,6 @@ func adviser_tests():
 			f.s.order == expected and f.s.advisor == commander,
 			name + " JP order " + str(f.s.order) + " adviser " + str(f.s.advisor)
 		)
-		if commander:
-			expected.erase(commander)
-			expected.append(commander)
 		check(front(57) == expected.slice(0, 5), name + " five seats")
 		if failures:
 			return
@@ -198,9 +197,6 @@ func flow():
 					army.speaker_name() == army.who(champion) and army.marching()[0] == champion,
 					"Jinyan speaker and march leader"
 				)
-			if adviser in expected:
-				expected.erase(adviser)
-				expected.append(adviser)
 			check(front(57) == expected.slice(0, 5), "mask %d adviser %d" % [mask, adviser])
 			if failures:
 				return
@@ -250,7 +246,7 @@ func flow():
 			row.key + " formation and office"
 		)
 	print(
-		"JP DEPLOYMENT states=1024 encounters=",
+		"DEPLOYMENT (adviser-independent slots) states=1024 encounters=",
 		CASES.split(" ").size(),
 		" checks=",
 		checks,

@@ -4,7 +4,7 @@ var b
 
 
 func setup(group := 7):
-	# 上一组的第五席是军师。日版在其倒下时解除任命，补满兵力不会恢复头衔。
+	# 军师按队列顺序出阵，倒下时解除任命，补满兵力不会恢复头衔。
 	for id in party.state.order:
 		party.replenish(id)
 	if not party.state.advisor:
@@ -66,13 +66,19 @@ func run():
 		var u = b.sides[0][0]
 		b.magic(u, u, 21 + form)
 		check(b.buffs[0].form == form, "cast form " + str(form))
-		b.set_hp(b.sides[0][4], 0)
+		var adviser_slot: int = -1
+		for fighter in b.sides[0]:
+			if fighter.id == 8:
+				adviser_slot = fighter.slot
+		check(adviser_slot >= 0, "adviser fights in queue order")
+		b.set_hp(b.sides[0][adviser_slot], 0)
 		check(b.buffs[0].form == (0 if form == 9 else form), "4 survive")
 		check(
-			b.sides[0][4].id == 8 and not party.state.advisor and not party.available(),
+			b.sides[0][adviser_slot].id == 8 and not party.state.advisor and not party.available(),
 			"fallen adviser releases command"
 		)
-		b.set_hp(b.sides[0][3], 0)
+		var second: int = 3 if b.sides[0][3].hp > 0 else 4
+		b.set_hp(b.sides[0][second], 0)
 		check(not b.buffs[0].form and not party.state.form, "3 survive")
 	setup()
 	var a = b.sides[0][0]

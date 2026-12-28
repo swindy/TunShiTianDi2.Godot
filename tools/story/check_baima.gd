@@ -80,7 +80,7 @@ func spell_test():
 		key(KEY_Z)
 	var b = f.fight
 	var yan = b.sides[0].filter(func(u): return u.id == 32).front()
-	check(b.sides[0].back().id == 1, "Liu Bei takes last slot as adviser")
+	check(b.sides[0][0].id == 1, "Liu Bei keeps his queue slot as adviser")
 	for slot in yan.slot:
 		b.plans[slot] = b.choice("guard")
 	f.choose_turn()

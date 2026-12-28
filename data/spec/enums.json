@@ -1,0 +1,214 @@
+{
+  "note": "JSON 键为原始整数值的字符串形式；保留整数 ID 以便与 system.json / 存档 / ROM 地址互相对应。",
+  "item_type": {
+    "0": "misc",
+    "1": "sword",
+    "2": "axe",
+    "3": "spear",
+    "4": "bow",
+    "5": "blade",
+    "128": "armor",
+    "129": "helmet",
+    "130": "shield",
+    "136": "treasure"
+  },
+  "item_type_zh": {
+    "0": "杂物/宝物",
+    "1": "剑",
+    "2": "斧",
+    "3": "枪",
+    "4": "弓",
+    "5": "刀",
+    "128": "护甲",
+    "129": "头盔",
+    "130": "盾牌",
+    "136": "宝物"
+  },
+  "gear_slot": {
+    "0": "weapon",
+    "1": "armor",
+    "2": "helmet",
+    "3": "shield",
+    "4": "treasure_1",
+    "5": "treasure_2"
+  },
+  "gear_slot_zh": {
+    "0": "武器",
+    "1": "护甲",
+    "2": "头盔",
+    "3": "盾牌",
+    "4": "宝物一",
+    "5": "宝物二"
+  },
+  "weapon": {
+    "0": "none",
+    "1": "sword",
+    "2": "axe",
+    "3": "spear",
+    "4": "bow",
+    "5": "blade"
+  },
+  "weapon_zh": {
+    "0": "无",
+    "1": "剑",
+    "2": "斧",
+    "3": "枪",
+    "4": "弓",
+    "5": "刀"
+  },
+  "spell_kind": {
+    "0": "fire",
+    "1": "water",
+    "2": "earth",
+    "3": "heal",
+    "4": "formation",
+    "5": "support"
+  },
+  "spell_kind_zh": {
+    "0": "火计",
+    "1": "水计",
+    "2": "落石/木计",
+    "3": "恢复计",
+    "4": "阵型",
+    "5": "辅助/状态计"
+  },
+  "spell_target": {
+    "0": "none",
+    "1": "ally_single",
+    "128": "enemy_all"
+  },
+  "spell_target_zh": {
+    "0": "无目标",
+    "1": "我方单体",
+    "128": "敌方全体"
+  },
+  "item_target": {
+    "-1": "forbidden",
+    "0": "no_selection",
+    "1": "ally",
+    "128": "enemy"
+  },
+  "item_target_zh": {
+    "-1": "不允许",
+    "0": "不选人",
+    "1": "选我方",
+    "128": "选敌方"
+  },
+  "school": {
+    "0": "none",
+    "1": "school_1",
+    "2": "school_2",
+    "3": "school_3",
+    "4": "school_4",
+    "5": "school_5",
+    "6": "school_6",
+    "7": "school_7",
+    "8": "school_8",
+    "9": "school_9",
+    "10": "school_10"
+  },
+  "school_zh": {
+    "0": "无",
+    "1": "派系1（诸葛亮）",
+    "2": "派系2（庞统）",
+    "3": "派系3（马良/鲁肃）",
+    "4": "派系4（姜维）",
+    "5": "派系5（马谡/法正）",
+    "6": "派系6（刘备/蒋琬）",
+    "7": "派系7（赵云）",
+    "8": "派系8（关羽/关兴/伊籍）",
+    "9": "派系9（陈登/黄忠/黄忠#106）",
+    "10": "派系10（关索/严颜/马岱）"
+  },
+  "general_terrain": {
+    "-1": "none",
+    "0": "plain",
+    "1": "mountain",
+    "2": "forest",
+    "3": "water"
+  },
+  "general_terrain_zh": {
+    "-1": "无",
+    "0": "平",
+    "1": "山",
+    "2": "林",
+    "3": "水"
+  },
+  "region": {
+    "0": "region_0",
+    "1": "region_1",
+    "2": "region_2",
+    "3": "region_3",
+    "4": "region_4",
+    "5": "region_5",
+    "6": "region_6"
+  },
+  "special_ids": {
+    "empty_slot": 252,
+    "special_enemy": 253,
+    "all_targets_flag": 128,
+    "dilu": 79,
+    "red_hare": 80,
+    "white_horse": 81,
+    "mengde_book": 78,
+    "speed_boots": 82,
+    "xiang_yu_gloves": 83,
+    "imperial_seal": 128,
+    "crossbow": 63,
+    "manual": 105,
+    "rain_book": 106,
+    "secret_book": 113,
+    "stratagem_bag": 119
+  },
+  "formation_spell_range": [
+    21,
+    30
+  ],
+  "army_code": {
+    "soldier_max": 127,
+    "growth_base": 128,
+    "note": "army<128 时取 soldiers[army]；army>=128 时取 growth[(army & 127)][level-1]"
+  },
+  "school_representatives": {
+    "1": [
+      "诸葛亮"
+    ],
+    "2": [
+      "庞统"
+    ],
+    "3": [
+      "马良",
+      "鲁肃"
+    ],
+    "4": [
+      "姜维"
+    ],
+    "5": [
+      "马谡",
+      "法正"
+    ],
+    "6": [
+      "刘备",
+      "蒋琬"
+    ],
+    "7": [
+      "赵云"
+    ],
+    "8": [
+      "关羽",
+      "关兴",
+      "伊籍"
+    ],
+    "9": [
+      "陈登",
+      "黄忠",
+      "黄忠#106"
+    ],
+    "10": [
+      "关索",
+      "严颜",
+      "马岱"
+    ]
+  },
+  "school_note": "派系 1~10 的原版无名称，此处按可学习该派系计策的武将命名，仅便于策划识别。"
+}

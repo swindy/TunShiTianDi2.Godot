@@ -229,8 +229,6 @@ func battle(group: int, from_inn := false):
 	if group in [6, 7, 8]:
 		var guest := 33 if f.s.flags.get("yan_fallen", false) else 32
 		var alive: Array = [1, 7, guest].filter(func(id): return army.member(id).hp > 0)
-		if f.s.advisor in alive:
-			alive.append(alive.pop_at(alive.find(f.s.advisor)))
 		check(
 			f.fight.sides[0].map(func(u): return u.id) == alive,
 			"Baima formation " + str(guest) + " " + str(alive)
